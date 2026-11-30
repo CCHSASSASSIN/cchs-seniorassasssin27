@@ -291,7 +291,7 @@ ol.rules .chip{margin-right:6px;vertical-align:1px}
     <li><p><span class="chip t-nofloaty">Updated</span>Participants are not allowed to be eliminated when they are <u>CLOCKED IN</u> at a place of work, or attending a religious place of practice (such as a church, synagogue, mosque, temple, etc.). When they are clocked out <strong>(even if they are on break)</strong> and off property, they are open to elimination if they are not wearing floaties.</p></li>
     <li><p><span class="chip t-nofloaty">Updated</span>If you are at a practice for a club sport (or other similar activities), you are still open to being eliminated. <strong>IF THE PRACTICE IS ON PRIVATE PROPERTY (SCHOOL, CLUB, FACILITY), YOU CANNOT ELIMINATE YOUR TARGET THERE WITHOUT THE OWNER'S PERMISSION. VIOLATORS WILL BE DISQUALIFIED.</strong> Your hunter can wait until you leave practice to eliminate you. You must wear FLOATIES in order to be safe from elimination (NO GOGGLES!). <strong>IF WEARING FLOATIES ABOVE YOUR ELBOWS HINDERS YOUR ABILITY TO PLAY A SPORT (OR GO TO THE GYM) YOU MAY WEAR THEM ELSEWHERE (OR TAPE THEM TO YOUR UPPER ARMS IF INHIBITED BY PADS OR GEAR).</strong></p></li>
     <li><p><strong>YOU MUST WEAR 2 FLOATIES. THEY DON'T HAVE TO BE INFLATED.</strong></p></li>
-    <li><p><span class="chip t-nofloaty">Updated</span><strong>BOUNTY BOARD:</strong> every <strong>Sunday night at 11:59 PM</strong> during a round (the first check is the first Sunday at least a week after the round starts), any team that has not eliminated <strong>at least one player</strong> that week goes on the <strong>bounty board</strong>. Every elimination counts toward the week: your target, a bounty board team, or anyone on a Purge Day. Anyone still in the game can eliminate a team on the bounty board, and it counts like any other elimination. <strong>A team gets off the bounty board as soon as it eliminates any player.</strong> Log every elimination in My Account and send the video to @cch.seniorassassin27. Breaks count toward the week. <strong>FINAL CHECK:</strong> the days after a round's last Sunday check are checked when the round ends; teams that miss it start the next round on the bounty board for its first 7 days. <strong>NEW TARGETS:</strong> when your target team is fully eliminated (by you or anyone else), you inherit their target, the team they were hunting, for the rest of the round. Your new target shows up in My Account once the coordinators update it. If your target team is fully eliminated by someone else during a week, you are excused from that week's check.</p></li>
+    <li><p><span class="chip t-nofloaty">Updated</span><strong>BOUNTY BOARD:</strong> every <strong>Sunday night at 11:59 PM</strong> during a round (the first check is the first Sunday at least a week after the round starts), any team that has not eliminated <strong>at least one player</strong> that week goes on the <strong>bounty board</strong>. Every elimination counts toward the week: your target, a bounty board team, or anyone on a Purge Day. Anyone still in the game can eliminate a team on the bounty board, and it counts like any other elimination. All normal safe rules still apply to bounty teams: floaties protect them, except on No Floaty Days and Purge Days. Unpaid teams can't log eliminations or get off the bounty board until they pay. <strong>A team gets off the bounty board as soon as it eliminates any player.</strong> Log every elimination in My Account and send the video to @cch.seniorassassin27. Breaks count toward the week. <strong>FINAL CHECK:</strong> the days after a round's last Sunday check are checked when the round ends; teams that miss it start the next round on the bounty board for its first 7 days. <strong>NEW TARGETS:</strong> when your target team is fully eliminated (by you or anyone else), you inherit their target, the team they were hunting, for the rest of the round. Your new target shows up in My Account once the coordinators update it. If your target team is fully eliminated by someone else during a week, you are excused from that week's check.</p></li>
 <li><p><span class="chip t-start">New</span>No ski masks, face coverings, or full camouflage while playing. Hunters must be easy to recognize as students playing a game.</p></li>
 <li><p><span class="chip t-start">New</span><strong>Water only.</strong> Water guns may not be filled with anything else (no ice, paint, dye, soap, or other liquids). Never spray a non-player, a driver, or a moving vehicle.</p></li>
 <li><p><span class="chip t-start">New</span>No chasing or following anyone in a car, blocking roads or driveways, or speeding to reach a target. <strong>Any unsafe driving will result in immediate ejection from the game with no refund.</strong></p></li>
@@ -482,9 +482,12 @@ function bountyPicks(me,tgt){
     .flatMap(t=>t.p.map((n,i)=>t.out[i]?null:{n,t:t.id,h:(t.h&&t.p.length===t.h.length)?t.h[i]:""})).filter(Boolean)
     .sort((a,b)=>a.n.localeCompare(b.n));
 }
-function logBoxHTML(me,tgt,isPurge,today){
+function logBoxHTML(me,tgt,isPurge,today,unpaid){
   if(!alive(me))return "";
   const onBoard=(DATA.bounty||[]).some(b=>b.t===me.id),np=nextPurge(today),bp=bountyPicks(me,tgt);
+  if(unpaid)return '<div class="logbox" data-mode="bounty"><div class="loghead"><div class="eyebrow" style="color:var(--m)">Log an elimination</div></div><div class="lanepane">'+
+    (onBoard?'<p class="notice"><strong>Your team is on the bounty board.</strong> Anyone still in can eliminate you.</p>':"")+
+    '<p><strong>Locked until you pay.</strong> Unpaid teams can\'t log eliminations (target, bounty board, or Purge Day)'+(onBoard?" and can't get off the bounty board":"")+'. Pay, then message <a href="https://www.instagram.com/cch.seniorassassin27/" target="_blank" rel="noopener">@cch.seniorassassin27</a>.</p></div></div>';
   const mode=tgt?"target":"bounty";
   const lane=(m,label,sub,off)=>'<button class="lane'+(off?" off":"")+'" type="button" role="tab" data-lane="'+m+'" aria-selected="'+(m===mode)+'">'+label+"<small>"+sub+"</small></button>";
   return '<div class="logbox" id="logbox" data-mode="'+mode+'"><div class="loghead"><div class="eyebrow" style="color:var(--m)">Log an elimination</div></div>'+
@@ -497,7 +500,7 @@ function logBoxHTML(me,tgt,isPurge,today){
       (tgt.p.length>1&&tgt.p.every((n,i)=>!tgt.out[i])?'<button class="btn m" type="button" data-got="'+tgt.p.map((n,i)=>i).join(",")+'">Got both</button>':"")+"</div>"
       :'<p class="small muted">No target to log right now. Your target shows above once it is assigned and unlocked.</p>')+"</div>"+
     '<div class="lanepane" data-pane="bounty"'+(mode==="bounty"?"":" hidden")+'>'+(bp.length?
-      '<p class="small"><strong>Anyone still in can eliminate a bounty team.</strong> Pick who you got. Your own team and your target aren\'t listed.</p>'+
+      '<p class="small"><strong>Anyone still in can eliminate a bounty team.</strong> Pick who you got. Your own team and your target aren\'t listed.</p><p class="small muted">Normal safe rules apply: floaties protect bounty teams, except on No Floaty Days and Purge Days.</p>'+
       '<input class="lsearch" id="bq" type="search" placeholder="Search a name, @handle or team #" autocomplete="off" aria-label="Search the bounty board"><div class="picks" id="picks"></div>'+
       '<p class="err" id="berr" hidden>Pick who you eliminated first.</p><div class="chips"><button class="btn m" type="button" id="bgo">Bounty: I got them</button></div>'
       :'<p class="small muted">Nobody else is on the bounty board right now.</p>')+"</div>"+
@@ -569,7 +572,7 @@ function showDossier(cred,today,quiet,justAgreed){
       '<p class="small muted">Off school property only. Non-realistic water guns only. No drive-bys.</p>';
   }
   const isPurge=alive(me)&&tagsFor(today).some(t=>t[0]==="purge")&&roundState(today).phase==="in";
-  const LOG=logBoxHTML(me,(tgt&&unlocked&&alive(tgt))?tgt:null,isPurge,today);
+  const LOG=logBoxHTML(me,(tgt&&unlocked&&alive(tgt))?tgt:null,isPurge,today,!!res.u);
   if(body.includes("@@LOG@@"))body=body.replace("@@LOG@@",LOG);else if(alive(me))body+=LOG;
   const purgeHTML="";const purgeOld=isPurge?'<div class="purgebox"><div class="eyebrow">Purge Day</div><p><strong>Today anyone still in can eliminate anyone.</strong> No floaties. Got someone who isn\'t your target? Pick them and build your message.</p>'+
     '<select id="purgePick"><option value="">Who did you get?</option>'+DATA.teams.filter(t=>t.id!==me.id).flatMap(t=>t.p.map((n,i)=>t.out[i]?null:[n,t.id,i])).filter(Boolean)
@@ -589,7 +592,7 @@ function showDossier(cred,today,quiet,justAgreed){
       :'<div class="empty">No updates from the coordinators yet.</div>')+
       '<p class="small muted">Coordinators also send updates by Instagram DM from <a href="https://www.instagram.com/cch.seniorassassin27/" target="_blank" rel="noopener">@cch.seniorassassin27</a>. Follow the account so the DMs reach you.</p></div></div>'+
     '<div><button class="btn ghost" type="button" id="forget">Log out</button></div></div>';
-  wireLogBox(me,(tgt&&unlocked&&alive(tgt))?tgt:null,isPurge);
+  if(!res.u)wireLogBox(me,(tgt&&unlocked&&alive(tgt))?tgt:null,isPurge);
   $("forget").onclick=logOut;
   if(justAgreed){const amsg="Senior Assassin rules agreement\n"+(who?who+", ":"")+"Team "+me.id+" ("+me.p.join(" & ")+") agreed to the updated rules and regulations (version "+RULES_VERSION+") on "+fmt(agreed,{weekday:"long",month:"long",day:"numeric",year:"numeric"})+".";
     $("agText").textContent=amsg;
