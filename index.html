@@ -541,8 +541,8 @@ function wireLogBox(me,tgt,isPurge){
   const picker=(list,qid,lid,eid,gid,label,title)=>{
     if(!$(lid))return;let pick=null;
     const draw=()=>{const q=$(qid).value.trim().toLowerCase().replace(/^#/,"");
-      const rows=list.filter(r=>!q||r.n.toLowerCase().includes(q)||(r.h&&r.h.toLowerCase().includes(q))||String(r.t)===q).slice(0,80);
-      $(lid).innerHTML=rows.length?rows.map((r,k)=>'<button class="pick" type="button" data-k="'+list.indexOf(r)+'" aria-pressed="'+(pick===r)+'"><span>'+esc(r.n)+"</span><em>Team "+r.t+(r.h?" · "+esc(r.h):"")+(r.nf?" · No floaties":"")+"</em></button>").join("")
+      const rows=list.filter(r=>!q||r.n.toLowerCase().includes(q)||(r.h&&r.h.toLowerCase().includes(q))||String(r.t)===q);
+      $(lid).innerHTML=rows.length?'<div class="small muted" style="padding:8px 12px;border-bottom:1px solid var(--line)">'+(q?rows.length+" match"+(rows.length===1?"":"es"):list.length+" players, A to Z. Scroll or search.")+"</div>"+rows.map((r,k)=>'<button class="pick" type="button" data-k="'+list.indexOf(r)+'" aria-pressed="'+(pick===r)+'"><span>'+esc(r.n)+"</span><em>Team "+r.t+(r.h?" · "+esc(r.h):"")+(r.nf?" · No floaties":"")+"</em></button>").join("")
         :'<div class="small muted" style="padding:10px 12px">No one matches that.</div>';
       $(lid).querySelectorAll(".pick").forEach(b=>b.onclick=()=>{pick=list[+b.dataset.k];$(eid).hidden=true;$(gid).textContent=label+": I got "+pick.n.split(" ")[0];draw()})};
     $(qid).oninput=draw;draw();
