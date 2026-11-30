@@ -451,7 +451,7 @@ function renderHome(today){
 }
 
 /* ---------- Rules agreement (stored in this browser only) ---------- */
-const RULES_VERSION="2026-11-18";
+const RULES_VERSION="2026-11-30";
 function agreeKey(res){return RULES_VERSION+":t"+res.t+(res.p!==undefined?":p"+res.p:"")}
 function agreedOn(res){try{const a=JSON.parse(localStorage.getItem("sa27rules")||"{}");return a[agreeKey(res)]||null}catch(e){return null}}
 function saveAgree(res,d){try{const a=JSON.parse(localStorage.getItem("sa27rules")||"{}");a[agreeKey(res)]=d;localStorage.setItem("sa27rules",JSON.stringify(a))}catch(e){}}
@@ -460,7 +460,14 @@ function showGate(cred,res,today){
   const me=teamById[res.t],who=res.p!==undefined?me.p[res.p]:null;
   $("dossier").innerHTML='<div class="panel stack gate"><div class="eyebrow">'+(who?esc(who)+" · Team "+me.id:"Team "+me.id+": "+esc(me.p.join(" & ")))+'</div>'+
     '<h2>We have updated our rules and regulations</h2>'+
-    '<p>Read through the updated rules below. You need to agree to them before you can see your target. Rules marked <span class="chip t-nofloaty">Updated</span> or <span class="chip t-start">New</span> changed on November 18, 2026.</p>'+
+    '<div class="notice"><strong>What changed on November 30, 2026 (bounty board):</strong><ul style="margin:6px 0 0;padding-left:20px">'+
+      '<li>Every elimination counts toward your week: your target, a bounty board team, or anyone on a Purge Day.</li>'+
+      '<li>Anyone still in can eliminate a team on the bounty board, and it counts like any other elimination.</li>'+
+      '<li>A team gets off the bounty board as soon as it eliminates anyone.</li>'+
+      '<li>Floaties protect bounty teams for their first week on the board. Still on it after the next Sunday check? Floaties stop protecting you.</li>'+
+      '<li>Unpaid teams can\'t log eliminations or get off the bounty board until they pay.</li>'+
+      '<li>Log every elimination in My Account (target, bounty board, or Purge Day), then send the video to @cch.seniorassassin27.</li></ul></div>'+
+    '<p>Read through the full rules below. You need to agree to them before you can see your target. The bounty board rule is marked <span class="chip t-nofloaty">Updated</span>.</p>'+
     '<div class="rulescopy" tabindex="0" aria-label="Updated rules and regulations">'+$("rulesBody").innerHTML+'</div>'+
     '<label class="check"><input type="checkbox" id="agRead"><span>I have read the updated rules and regulations, including the release at the top.</span></label>'+
     '<label class="check"><input type="checkbox" id="agAge"><span>I am 18 or older, or my parent or guardian has read and agreed to these rules and the release.</span></label>'+
