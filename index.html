@@ -438,7 +438,7 @@ function renderHome(today){
       return '<li><span class="when">'+fmt(f.d,{month:"short",day:"numeric"})+"</span><span><strong>"+esc(who)+"</strong> eliminated"+by+(f.b?' <span class="chip t-bounty">Bounty board kill</span>':"")+(f.pu?' <span class="chip t-purge">Purge Day kill</span>':"")+(f.note?'. <span class="muted">'+esc(f.note)+"</span>":"")+"</span></li>"}).join("")+"</ul>"
     :'<div class="empty">No eliminations yet. '+(st.phase==="before"&&st.r.n===1?"Round 1 starts "+fmt(st.r.s)+".":"Be the first.")+"</div>";
 
-  $("bounty").innerHTML=DATA.bounty.length?'<p class="small"><strong>'+DATA.bounty.length+' teams.</strong> Eliminate any of them and it counts. A team comes off as soon as it eliminates anyone. Still on the board after a week? Floaties stop protecting you.</p><ul class="list blist">'+DATA.bounty.map(b=>'<li><span><strong>'+esc(b.who)+"</strong>"+(bountyNoFloat(b,today)?' <span class="chip t-out">No floaties</span>':"")+(b.note?' <span class="muted">'+esc(b.note)+"</span>":"")+"</span></li>").join("")+'</ul><p class="small muted">Log a bounty elimination in My Account, then send the video to @cch.seniorassassin27.</p>'
+  $("bounty").innerHTML=DATA.bounty.length?'<p class="small"><strong>'+DATA.bounty.length+' teams.</strong> Eliminate any of them and it counts. A team comes off as soon as it eliminates anyone. Still on the board after a week? Floaties stop protecting you.</p><ul class="list blist">'+DATA.bounty.map(b=>{const L=bountyLive(b);return '<li><span><strong>'+esc(L.who)+"</strong>"+(bountyNoFloat(b,today)?' <span class="chip t-out">No floaties</span>':"")+(L.note?' <span class="muted">'+esc(L.note)+"</span>":"")+"</span></li>"}).join("")+'</ul><p class="small muted">Log a bounty elimination in My Account, then send the video to @cch.seniorassassin27.</p>'
     :'<div class="empty">Nobody is on the bounty board right now. Every Sunday night, teams with no elimination that week land here, open to everyone, until they eliminate someone.</div>';
 
   const up=Object.keys(DAYS).filter(d=>d>today).sort().slice(0,6);
@@ -483,6 +483,7 @@ function showGate(cred,res,today){
 
 /* ---------- one "Log an elimination" box: target, bounty board, purge ---------- */
 function bountyNoFloat(b,today){return !!(b&&b.s&&today>addDays(b.s,7))}
+function bountyLive(b){const t=DATA.teams.find(x=>x.id===b.t);if(!t)return{who:b.who,note:b.note};const live=t.p.map((n,i)=>t.out[i]?null:i).filter(i=>i!==null);const hs=(t.h&&t.h.length===t.p.length)?live.map(i=>t.h[i]).filter(Boolean):(live.length===t.p.length?(t.h||[]):[]);return{who:"Team "+t.id+": "+live.map(i=>t.p[i]).join(" & "),note:hs.join(" ")}}
 function bountyEntry(id){return (DATA.bounty||[]).find(b=>b.t===id)||null}
 function nextPurge(today){return Object.keys(DAYS).filter(d=>d>=today&&DAYS[d].some(t=>t[0]==="purge")).sort()[0]||null}
 function bountyPicks(me,tgt){
